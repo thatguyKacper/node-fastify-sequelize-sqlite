@@ -1,7 +1,10 @@
 import Fastify from 'fastify'
+import routes from './routes/index.js'
 
 const app = Fastify()
 const PORT = 3000
+
+app.register(routes, { prefix: '/api' })
 
 try {
   await app.listen({ port: PORT })
