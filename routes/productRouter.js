@@ -1,9 +1,11 @@
-async function productRouter(fastify, _opts) {
+import Product from '../models/product.js'
+
+async function productsRouter(fastify, _opts) {
   fastify.get('/:id', async (request, reply) => {
     const { id } = request.params
     try {
-      const book = { id }
-      reply.send(book)
+      const product = await Product.findByPk(id)
+      reply.send(product)
     } catch (e) {
       console.error('Error occurred: ', e.message)
       reply.send(e)
@@ -11,10 +13,11 @@ async function productRouter(fastify, _opts) {
   })
 
   fastify.post('/', async (request, reply) => {
-    const { title, author } = request.body
+    const { name, description, price } = request.body
+
     try {
-      const book = { title, author }
-      reply.send(book)
+      const product = await Product.create({ name, description, price })
+      reply.send(product)
     } catch (e) {
       console.error('Error occurred:', e.message)
       reply.send(e)
@@ -23,9 +26,16 @@ async function productRouter(fastify, _opts) {
 
   fastify.put('/:id', async (request, reply) => {
     const { id } = request.params
+    const { name, description, price } = request.body
     try {
-      const book = { id }
-      reply.send(book)
+      const product = await Product.update(
+        { name, description, price },
+        {
+          where: { id },
+          returning: true,
+        }
+      )
+      reply.send(product)
     } catch (e) {
       console.error('Error occurred: ', e.message)
       reply.send(e)
@@ -35,8 +45,10 @@ async function productRouter(fastify, _opts) {
   fastify.delete('/:id', async (request, reply) => {
     const { id } = request.params
     try {
-      const book = { id }
-      reply.send(book)
+      const product = await Product.destroy({
+        where: { id },
+      })
+      reply.send(product)
     } catch (e) {
       console.error('Error occurred: ', e.message)
       reply.send(e)
@@ -44,4 +56,4 @@ async function productRouter(fastify, _opts) {
   })
 }
 
-export default productRouter
+export default productsRouter
